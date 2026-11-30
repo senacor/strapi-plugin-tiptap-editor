@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.5.0 - 2026-11-30
+
+* Add placeholders: projects register providers with `registerPlaceholderProvider()` and enable the `placeholders` preset key to get an "Insert placeholder" toolbar menu. Placeholders are stored as `placeholder` nodes with a `key` and serialize to `{key}`. See the README section "Placeholders".
+
 ## v1.4.0 - 2026-10-03
 
 * Add optional, unique anchor IDs to headings (h1–h6), with an editor dialog for setting and removing them.

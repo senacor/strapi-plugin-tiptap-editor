@@ -7,6 +7,10 @@ import { FeatureGuard } from './FeatureGuard';
 import { TiptapInputProps, useTiptapEditor } from '../utils/tiptapUtils';
 import { Spacer } from './Spacer';
 import { useStarterKit } from '../extensions/StarterKit';
+import { PlaceholderMenu } from '../extensions/Placeholder';
+import { usePlaceholderProviderVersion } from '../hooks/usePlaceholderItems';
+import { listPlaceholderProviders } from '../registry/placeholders';
+import { PlaceholderItemsProvider } from './PlaceholderItemsContext';
 import { useLink } from '../extensions/Link';
 import { useHeading } from '../extensions/Heading';
 import { useImage } from '../extensions/Image';
@@ -73,11 +77,17 @@ const InnerEditor = forwardRef<HTMLDivElement, InnerEditorProps>(
     const textAlign = useTextAlign(editor, { disabled: props.disabled });
     const textColor = useTextColor(editor, { disabled: props.disabled });
     const highlightColor = useHighlightColor(editor, { disabled: props.disabled });
+    usePlaceholderProviderVersion(); // re-render when providers get registered later
 
     if (!editor) return null;
 
     return (
       <EditorErrorBoundary>
+        <PlaceholderItemsProvider
+          enabled={listPlaceholderProviders().length > 0}
+          fieldName={props.name}
+          locale={articleLocale}
+        >
         <BaseTiptapInput
           editor={editor}
           field={field}
@@ -157,7 +167,12 @@ const InnerEditor = forwardRef<HTMLDivElement, InnerEditorProps>(
             {table.removeRowButton}
             {table.tableDialog}
           </FeatureGuard>
+          <FeatureGuard featureValue={config?.placeholders}>
+            <Spacer width={8} />
+            <PlaceholderMenu editor={editor} config={config.placeholders} disabled={props.disabled} />
+          </FeatureGuard>
         </BaseTiptapInput>
+        </PlaceholderItemsProvider>
       </EditorErrorBoundary>
     );
   }

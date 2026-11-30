@@ -13,6 +13,11 @@ export type TableConfig = {
   resizable?: boolean;
 };
 
+export type PlaceholdersConfig = {
+  /** Restricts the toolbar menu to these provider ids; omitted means every registered provider. */
+  providers?: string[];
+};
+
 export type TextAlignConfig = {
   types?: string[];
   alignments?: Array<'left' | 'center' | 'right' | 'justify'>;
@@ -72,6 +77,7 @@ export interface TiptapPresetConfig {
   highlightColor?: boolean;
   mediaLibrary?: boolean | Record<string, unknown>;
   spellcheck?: boolean | Record<string, unknown>;
+  placeholders?: boolean | PlaceholdersConfig;
 }
 
 export interface TiptapPluginConfig {
@@ -104,6 +110,7 @@ export const PRESET_FEATURE_KEYS: Array<keyof TiptapPresetConfig> = [
   'highlightColor',
   'mediaLibrary',
   'spellcheck',
+  'placeholders',
 ];
 
 // Fallback for unconfigured fields — deliberately minimal to prompt developers to configure

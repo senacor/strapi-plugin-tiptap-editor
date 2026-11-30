@@ -81,6 +81,10 @@
     - [Defining Presets](#defining-presets)
     - [Assigning a Preset to a Field](#assigning-a-preset-to-a-field)
     - [Multiple Presets](#multiple-presets)
+  - [Placeholders](#placeholders)
+    - [Registering a Provider](#registering-a-provider)
+    - [Enabling Placeholders in a Preset](#enabling-placeholders-in-a-preset)
+    - [Replacing Placeholders on the Frontend](#replacing-placeholders-on-the-frontend)
   - [Available Extensions](#available-extensions)
     - [Inline Formatting](#inline-formatting)
     - [Block Elements](#block-elements)
@@ -263,6 +267,57 @@ export default () => ({
   },
 });
 ```
+
+## Placeholders
+
+Placeholders are tokens like `{key-figure:revenue}` that your frontend replaces with live values at render time. The editor lets authors insert them from a toolbar menu as non-editable chips instead of typing them by hand. The plugin knows nothing about where placeholders come from: your project registers one or more **providers**, and the menu offers whatever they return for the document currently being edited.
+
+### Registering a Provider
+
+Register providers in `src/admin/app.tsx`, inside `register(app)`, before any rich-text field mounts:
+
+```ts
+import { registerPlaceholderProvider } from '@senacor/strapi-plugin-tiptap-editor/strapi-admin';
+
+registerPlaceholderProvider({
+  id: 'key-figure',
+  getItems: ({ values }) =>
+    (values.keyFigures as Array<{ name: string }> | undefined)?.map(({ name }) => ({
+      key: `key-figure:${name}`,
+      label: name,
+    })) ?? [],
+});
+```
+
+- `getItems(ctx)` is synchronous and runs on every form change, so the menu always reflects unsaved edits. `ctx` holds `values` (the whole content-manager form), `fieldName` (the path of the rich-text field, useful inside components and dynamic zones) and `locale`.
+- An item's `key` is the text between the braces in the output. It must be unique across providers and must not contain `{`, `}` or whitespace; invalid and duplicate keys are skipped. `label` and `group` only affect the menu.
+- A provider that throws is logged and skipped. Registering an existing `id` replaces it.
+- The same functions are available as `app.getPlugin('tiptap-editor').apis.placeholders.register` / `.list`.
+
+### Enabling Placeholders in a Preset
+
+```ts
+presets: {
+  article: {
+    bold: true,
+    placeholders: true, // or { providers: ['key-figure'] } to offer only some providers
+  },
+},
+```
+
+The preset only controls the toolbar menu. The `placeholder` node is always part of the editor schema, so content written under another preset keeps its placeholders when saved. A placeholder whose key no provider offers any more (for example a deleted key figure) is shown in red.
+
+### Replacing Placeholders on the Frontend
+
+The stored JSON contains `{ "type": "placeholder", "attrs": { "key": "key-figure:revenue" } }`. Map that node in your renderer, for example with `@tiptap/static-renderer`:
+
+```ts
+nodeMapping: {
+  placeholder: ({ node }) => lookupValue(node.attrs.key) ?? `{${node.attrs.key}}`,
+},
+```
+
+When the content is rendered to HTML or plain text by Tiptap itself, a placeholder comes out as `{key}` (HTML: `<span data-type="placeholder" data-key="key">{key}</span>`), so an existing string-based replacer keeps working.
 
 ## Available Extensions
 

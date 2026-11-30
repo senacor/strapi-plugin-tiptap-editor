@@ -609,6 +609,17 @@
         },
         { "type": "text", "text": " for good measure." }
       ]
+    },
+    {
+      "type": "paragraph",
+      "attrs": { "textAlign": "left" },
+      "content": [
+        { "type": "text", "text": "Revenue: " },
+        { "type": "placeholder", "attrs": { "key": "kennzahl:revenue" } },
+        { "type": "text", "text": " (as of " },
+        { "type": "placeholder", "attrs": { "key": "kennzahl-datum:revenue" } },
+        { "type": "text", "text": ")." }
+      ]
     }
   ]
 }

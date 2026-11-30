@@ -65,5 +65,7 @@
   "tiptap-editor.table.columns": "Spalten",
   "tiptap-editor.table.minMax": "Min. {min}, max. {max}",
   "tiptap-editor.table.cancel": "Abbrechen",
-  "tiptap-editor.table.insert": "Einfügen"
+  "tiptap-editor.table.insert": "Einfügen",
+  "tiptap-editor.placeholders.insert": "Platzhalter einfügen",
+  "tiptap-editor.placeholders.unknown": "Unbekannter Platzhalter {key}"
 }

@@ -9,6 +9,9 @@ vi.mock('@strapi/design-system', () => ({
   SingleSelectOption: 'SingleSelectOption',
 }));
 vi.mock('@tiptap/react', () => ({ useEditorState: vi.fn() }));
+// The placeholder extension reads the content-manager form and uses an icon in its toolbar menu.
+vi.mock('@strapi/strapi/admin', () => ({ useForm: vi.fn() }));
+vi.mock('@strapi/icons', () => ({ Hashtag: 'Hashtag' }));
 
 import { buildExtensions } from '../../admin/src/utils/buildExtensions';
 import {

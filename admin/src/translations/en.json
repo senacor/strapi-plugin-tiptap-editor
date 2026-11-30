@@ -65,5 +65,7 @@
   "tiptap-editor.table.columns": "Columns",
   "tiptap-editor.table.minMax": "Min {min}, max {max}",
   "tiptap-editor.table.cancel": "Cancel",
-  "tiptap-editor.table.insert": "Insert"
+  "tiptap-editor.table.insert": "Insert",
+  "tiptap-editor.placeholders.insert": "Insert placeholder",
+  "tiptap-editor.placeholders.unknown": "Unknown placeholder {key}"
 }

@@ -10,9 +10,17 @@ import { TextStyle, Color } from '@tiptap/extension-text-style';
 import Highlight from '@tiptap/extension-highlight';
 import { BaseHeadingWithSEOTag } from '../extensions/Heading';
 import { Placeholder } from '../extensions/Placeholder';
+import { createComponentExtension } from '../extensions/Components';
 import { PasteStripper } from '../extensions/PasteStripper';
 import { StrapiImage } from '../extensions/Image';
-import { TiptapPresetConfig, isFeatureEnabled, getFeatureOptions } from '../../../shared/types';
+import { TableCellWithBackground, TableHeaderWithBackground } from '../extensions/TableCellBackground';
+import { resolveRichTextComponents } from '../registry/richTextComponents';
+import {
+  TableConfig,
+  TiptapPresetConfig,
+  isFeatureEnabled,
+  getFeatureOptions,
+} from '../../../shared/src/types';
 
 // Helper: converts a preset feature value to StarterKit's expected format
 // false = disable the sub-extension, {} = enable with defaults
@@ -72,13 +80,21 @@ export function buildExtensions(
   }
 
   if (isFeatureEnabled(config.table)) {
+    // cellBackground only gates the toolbar picker. The attribute is always in the schema so a
+    // painted cell written under a richer preset keeps its color when saved here.
+    const { cellBackground: _cellBackground, ...tableOptions } =
+      getFeatureOptions<TableConfig>(config.table, {}) ?? {};
     extensions.push(
       TableKit.configure({
         table: {
           resizable: true,
-          ...getFeatureOptions(config.table, {}),
+          ...tableOptions,
         },
-      })
+        tableCell: false,
+        tableHeader: false,
+      }),
+      TableCellWithBackground,
+      TableHeaderWithBackground
     );
   }
 
@@ -117,6 +133,16 @@ export function buildExtensions(
   // Always in the schema: the preset only gates the toolbar menu, so content written under another
   // preset keeps its placeholders when saved here.
   extensions.push(Placeholder);
+  // Every registered component joins the schema regardless of the preset: a document written under a
+  // richer preset must still round-trip here, read-only, instead of losing its nodes on save.
+  for (const resolved of resolveRichTextComponents(config)) {
+    extensions.push(
+      createComponentExtension(resolved.definition, {
+        enabled: resolved.enabled,
+        options: resolved.options,
+      })
+    );
+  }
 
   extensions.push(Gapcursor);
 

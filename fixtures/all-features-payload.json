@@ -327,7 +327,7 @@
           "content": [
             {
               "type": "tableHeader",
-              "attrs": { "colspan": 1, "rowspan": 1, "colwidth": null },
+              "attrs": { "colspan": 1, "rowspan": 1, "colwidth": null, "backgroundColor": "#EDF2F7" },
               "content": [
                 {
                   "type": "paragraph",
@@ -367,7 +367,7 @@
           "content": [
             {
               "type": "tableCell",
-              "attrs": { "colspan": 1, "rowspan": 1, "colwidth": null },
+              "attrs": { "colspan": 1, "rowspan": 1, "colwidth": null, "backgroundColor": "#FEFCBF" },
               "content": [
                 {
                   "type": "paragraph",
@@ -519,7 +519,8 @@
       "attrs": {
         "src": "https://example.com/test-image.jpg",
         "alt": "Test image alt text",
-        "title": null,
+        "title": "Test image title",
+        "caption": "Test image caption",
         "data-asset-id": 42,
         "data-align": "center",
         "width": 400,
@@ -532,6 +533,7 @@
         "src": "https://example.com/another-image.jpg",
         "alt": null,
         "title": null,
+        "caption": null,
         "data-asset-id": null,
         "data-align": null,
         "width": null,
@@ -544,6 +546,7 @@
         "src": "https://example.com/right-aligned-image.jpg",
         "alt": "Right-aligned test image",
         "title": null,
+        "caption": null,
         "data-asset-id": 99,
         "data-align": "right",
         "width": 250,
@@ -556,6 +559,7 @@
         "src": "https://example.com/left-aligned-image.jpg",
         "alt": "Explicitly left-aligned test image",
         "title": null,
+        "caption": null,
         "data-asset-id": 100,
         "data-align": "left",
         "width": null,
@@ -620,6 +624,15 @@
         { "type": "placeholder", "attrs": { "key": "kennzahl-datum:revenue" } },
         { "type": "text", "text": ")." }
       ]
+    },
+    {
+      "type": "button",
+      "attrs": {
+        "label": "Get started",
+        "href": "https://example.com",
+        "variant": "primary",
+        "openInNewTab": false
+      }
     }
   ]
 }

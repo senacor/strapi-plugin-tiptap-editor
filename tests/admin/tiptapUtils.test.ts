@@ -45,10 +45,24 @@ vi.mock('react', async () => {
     ...actual,
     useEffect: (effect: () => void) => effect(),
     useRef: () => mockEditorUpdateRef,
+    useMemo: (factory: () => unknown) => factory(),
+    useState: (init: unknown) => [typeof init === 'function' ? (init as () => unknown)() : init, vi.fn()],
   };
 });
 
 import { useTiptapEditor } from '../../admin/src/utils/tiptapUtils';
+import StarterKit from '@tiptap/starter-kit';
+import Heading from '@tiptap/extension-heading';
+
+const testExtensions = [StarterKit];
+const headingIdExtensions = [
+  StarterKit.configure({ heading: false }),
+  Heading.extend({
+    addAttributes() {
+      return { ...this.parent?.(), id: { default: null } };
+    },
+  }),
+];
 
 describe('useTiptapEditor external content synchronization', () => {
   beforeEach(() => {
@@ -61,27 +75,27 @@ describe('useTiptapEditor external content synchronization', () => {
   });
 
   it('applies a changed valid external field value after initialization', () => {
-    useTiptapEditor('content');
+    useTiptapEditor('content', '', testExtensions);
 
     fieldValue = JSON.stringify(validDocumentB);
-    useTiptapEditor('content');
+    useTiptapEditor('content', '', testExtensions);
 
     expect(setContent).toHaveBeenCalledWith(validDocumentB, { emitUpdate: false });
   });
 
   it('does not emit a field update when synchronizing external content', () => {
-    useTiptapEditor('content');
+    useTiptapEditor('content', '', testExtensions);
 
     fieldValue = JSON.stringify(validDocumentB);
-    useTiptapEditor('content');
+    useTiptapEditor('content', '', testExtensions);
 
     expect(fieldOnChange).not.toHaveBeenCalled();
   });
 
   it('does not replace semantically equal external content and preserves user updates', () => {
-    useTiptapEditor('content');
+    useTiptapEditor('content', '', testExtensions);
     fieldValue = JSON.stringify(validDocumentA);
-    useTiptapEditor('content');
+    useTiptapEditor('content', '', testExtensions);
 
     expect(setContent).not.toHaveBeenCalled();
 
@@ -90,25 +104,25 @@ describe('useTiptapEditor external content synchronization', () => {
 
     mockEditor.getJSON.mockClear();
     fieldValue = fieldOnChange.mock.calls[0][1];
-    useTiptapEditor('content');
+    useTiptapEditor('content', '', testExtensions);
 
     expect(mockEditor.getJSON).not.toHaveBeenCalled();
   });
 
   it('replaces stale content with an explicit empty document', () => {
-    useTiptapEditor('content');
+    useTiptapEditor('content', '', testExtensions);
 
     fieldValue = JSON.stringify(emptyDocument);
-    useTiptapEditor('content');
+    useTiptapEditor('content', '', testExtensions);
 
     expect(setContent).toHaveBeenCalledWith(emptyDocument, { emitUpdate: false });
   });
 
   it('leaves the current document unchanged for malformed external content', () => {
-    useTiptapEditor('content');
+    useTiptapEditor('content', '', testExtensions);
 
     fieldValue = '{malformed';
-    useTiptapEditor('content');
+    useTiptapEditor('content', '', testExtensions);
 
     expect(setContent).not.toHaveBeenCalled();
     expect(mockEditor.getJSON()).toEqual(validDocumentA);
@@ -125,7 +139,7 @@ describe('useTiptapEditor external content synchronization', () => {
     const onCleanup = vi.fn();
     fieldValue = JSON.stringify(duplicateDocument);
 
-    useTiptapEditor('content', '', [], {}, onCleanup);
+    useTiptapEditor('content', '', headingIdExtensions, {}, onCleanup);
 
     const normalized = JSON.parse(fieldOnChange.mock.calls[0][1]);
     expect(normalized.content[0].attrs.id).toBe('same');

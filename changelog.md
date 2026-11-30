@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.5.1 - 2026-11-30
+
+* Merge upstream `notum-cz/strapi-plugin-tiptap-editor` v1.3.0:
+  * Add custom rich-text components (`components` preset key, `richTextComponents` admin API) with a built-in `button` component. See the README section "Custom components".
+  * Add image title and caption.
+  * Add a table cell background color picker (`table.cellBackground`) and a custom color picker for text and highlight colors.
+  * Rework the toolbar into a responsive toolbar with an overflow menu.
+  * Allow installing on Strapi 5.x.x and pin dependency versions.
+
 ## v1.5.0 - 2026-11-30
 
 * Add placeholders: projects register providers with `registerPlaceholderProvider()` and enable the `placeholders` preset key to get an "Insert placeholder" toolbar menu. Placeholders are stored as `placeholder` nodes with a `key` and serialize to `{key}`. See the README section "Placeholders".

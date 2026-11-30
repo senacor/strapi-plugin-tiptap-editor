@@ -1,8 +1,14 @@
 import type { StrapiApp } from '@strapi/strapi/admin';
-import { PLUGIN_ID } from '../../shared/pluginId';
+import { PLUGIN_ID } from '../../shared/src/pluginId';
 import { Initializer } from './components/Initializer';
 import { PresetSelect } from './components/PresetSelect';
 import { captureApp } from './utils/strapiApp';
+import { buttonComponent } from './builtins/button';
+import {
+  defineRichTextComponent,
+  listRichTextComponents,
+  registerRichTextComponent,
+} from './registry/richTextComponents';
 
 import {
   listPlaceholderProviders,
@@ -13,6 +19,7 @@ import { richTextField } from './fields/richTextField';
 export default {
   register(app: StrapiApp) {
     captureApp(app as never);
+    registerRichTextComponent(buttonComponent);
 
     app.registerPlugin({
       id: PLUGIN_ID,
@@ -23,6 +30,11 @@ export default {
         placeholders: {
           register: registerPlaceholderProvider,
           list: listPlaceholderProviders,
+        },
+        richTextComponents: {
+          register: registerRichTextComponent,
+          define: defineRichTextComponent,
+          list: listRichTextComponents,
         },
       },
     });
@@ -64,3 +76,21 @@ export type {
   PlaceholderItem,
   PlaceholderProvider,
 } from './registry/placeholders';
+export {
+  defineRichTextComponent,
+  getRichTextComponent,
+  listRichTextComponents,
+  registerRichTextComponent,
+} from './registry/richTextComponents';
+export type {
+  AnyRichTextComponentDefinition,
+  IntlLabel,
+  RichTextComponentContext,
+  RichTextComponentDefinition,
+  RichTextComponentFormProps,
+  RichTextComponentHelpers,
+  RichTextComponentPreviewProps,
+} from './registry/types';
+export type { ButtonAttrs } from './builtins/button';
+export { ColorPickerPopover } from './components/ColorPickerPopover';
+export type { ThemeColorEntry } from '../../shared/src/types';

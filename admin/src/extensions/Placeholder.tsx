@@ -6,7 +6,7 @@ import { MenuItem, SimpleMenu } from '@strapi/design-system';
 import { PlaceholderNodeView } from '../components/PlaceholderNodeView';
 import { useSharedPlaceholderItems } from '../components/PlaceholderItemsContext';
 import { serializePlaceholder } from '../registry/placeholders';
-import { getFeatureOptions, type PlaceholdersConfig } from '../../../shared/types';
+import { getFeatureOptions, type PlaceholdersConfig } from '../../../shared/src/types';
 
 /**
  * Inline atom holding one placeholder key. Always part of the schema, regardless of the preset, so

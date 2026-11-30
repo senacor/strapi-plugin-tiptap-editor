@@ -11,6 +11,13 @@
   "type": "commonjs",
   "exports": {
     "./package.json": "./package.json",
+    "./shared": {
+      "types": "./dist/shared/src/index.d.ts",
+      "source": "./shared/src/index.ts",
+      "import": "./dist/shared/index.mjs",
+      "require": "./dist/shared/index.js",
+      "default": "./dist/shared/index.js"
+    },
     "./strapi-admin": {
       "types": "./dist/admin/src/index.d.ts",
       "source": "./admin/src/index.ts",
@@ -34,8 +41,9 @@
     "watch": "strapi-plugin watch",
     "watch:link": "strapi-plugin watch:link",
     "verify": "strapi-plugin verify",
-    "test:ts:front": "run -T tsc -p admin/tsconfig.json",
-    "test:ts:back": "run -T tsc -p server/tsconfig.json",
+    "test:ts:front": "tsc -p admin/tsconfig.json --noEmit",
+    "test:ts:back": "tsc -p server/tsconfig.json --noEmit",
+    "test:ts:shared": "tsc -p shared/tsconfig.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -77,12 +85,12 @@
     "vitest": "4.1.11"
   },
   "peerDependencies": {
-    "@strapi/sdk-plugin": "^6.1.1",
+    "@strapi/sdk-plugin": "6.1.1",
     "@strapi/strapi": "^5.39.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-router-dom": "^6.30.6",
-    "styled-components": "^6.3.11"
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "6.30.3",
+    "styled-components": "6.3.11"
   },
   "strapi": {
     "kind": "plugin",

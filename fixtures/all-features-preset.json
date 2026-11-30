@@ -20,9 +20,10 @@
       },
       "superscript": true,
       "subscript": true,
-      "textColor": true,
-      "highlightColor": true,
+      "textColor": { "customColorPicker": true },
+      "highlightColor": { "customColorPicker": true },
       "mediaLibrary": true,
+      "components": { "button": true },
       "placeholders": true
     }
   }

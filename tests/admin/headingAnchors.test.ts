@@ -8,7 +8,16 @@ vi.mock('@strapi/design-system', () => ({
   SingleSelect: 'SingleSelect',
   SingleSelectOption: 'SingleSelectOption',
 }));
-vi.mock('@tiptap/react', () => ({ useEditorState: vi.fn() }));
+vi.mock('@tiptap/react', () => ({
+  useEditorState: vi.fn(),
+  ReactNodeViewRenderer: vi.fn(() => 'nodeview'),
+  NodeViewWrapper: 'div',
+  NodeViewContent: 'div',
+}));
+vi.mock('../../admin/src/components/ComponentDialog', () => ({ default: 'ComponentDialog' }));
+vi.mock('../../admin/src/components/ComponentNodeView', () => ({
+  GenericComponentNodeView: 'GenericComponentNodeView',
+}));
 // The placeholder extension reads the content-manager form and uses an icon in its toolbar menu.
 vi.mock('@strapi/strapi/admin', () => ({ useForm: vi.fn() }));
 vi.mock('@strapi/icons', () => ({ Hashtag: 'Hashtag' }));

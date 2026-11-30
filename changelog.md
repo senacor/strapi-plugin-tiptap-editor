@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.5.1 - 2026-11-30
 
 * Merge upstream `notum-cz/strapi-plugin-tiptap-editor` v1.3.0:
   * Add custom rich-text components (`components` preset key, `richTextComponents` admin API) with a built-in `button` component. See the README section "Custom components".

@@ -9,6 +9,7 @@ import { Gapcursor } from '@tiptap/extensions';
 import { TextStyle, Color } from '@tiptap/extension-text-style';
 import Highlight from '@tiptap/extension-highlight';
 import { BaseHeadingWithSEOTag } from '../extensions/Heading';
+import { Placeholder } from '../extensions/Placeholder';
 import { PasteStripper } from '../extensions/PasteStripper';
 import { StrapiImage } from '../extensions/Image';
 import { TiptapPresetConfig, isFeatureEnabled, getFeatureOptions } from '../../../shared/types';
@@ -24,7 +25,16 @@ const starterKitFeatureValue = (
   return getFeatureOptions(value, {}) ?? {};
 };
 
-export function buildExtensions(config: TiptapPresetConfig): Extensions {
+export type BuildExtensionsOptions = {
+  /** Name of the form field the editor edits; placeholder providers receive it as context. */
+  fieldName?: string;
+  locale?: string;
+};
+
+export function buildExtensions(
+  config: TiptapPresetConfig,
+  options: BuildExtensionsOptions = {}
+): Extensions {
   const starterKitConfig: Record<string, unknown> = {
     heading: false as const, // ALWAYS false — heading handled separately via BaseHeadingWithSEOTag
     bold: starterKitFeatureValue(config.bold),
@@ -110,6 +120,16 @@ export function buildExtensions(config: TiptapPresetConfig): Extensions {
   } else {
     extensions.push(StrapiImage.configure({ enableContentCheck: true }));
   }
+
+  // Always in the schema: the preset only gates the toolbar menu, so content written under another
+  // preset keeps its placeholders when saved here.
+  extensions.push(
+    Placeholder.configure({
+      enabled: isFeatureEnabled(config.placeholders),
+      fieldName: options.fieldName ?? '',
+      locale: options.locale,
+    })
+  );
 
   extensions.push(Gapcursor);
 

@@ -4,6 +4,10 @@ import { Initializer } from './components/Initializer';
 import { PresetSelect } from './components/PresetSelect';
 import { captureApp } from './utils/strapiApp';
 
+import {
+  listPlaceholderProviders,
+  registerPlaceholderProvider,
+} from './registry/placeholders';
 import { richTextField } from './fields/richTextField';
 
 export default {
@@ -15,6 +19,12 @@ export default {
       initializer: Initializer,
       isReady: false,
       name: PLUGIN_ID,
+      apis: {
+        placeholders: {
+          register: registerPlaceholderProvider,
+          list: listPlaceholderProviders,
+        },
+      },
     });
 
     app.customFields.register(
@@ -47,3 +57,10 @@ export default {
     );
   },
 };
+
+export { registerPlaceholderProvider, listPlaceholderProviders } from './registry/placeholders';
+export type {
+  PlaceholderContext,
+  PlaceholderItem,
+  PlaceholderProvider,
+} from './registry/placeholders';

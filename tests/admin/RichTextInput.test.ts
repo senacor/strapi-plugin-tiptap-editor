@@ -114,6 +114,9 @@ const mockUseHighlightColor = vi.fn(() => ({ highlightColorButton: null }));
 vi.mock('../../admin/src/extensions/TextColor', () => ({
   useTextColor: (...args: any[]) => mockUseTextColor(...args),
 }));
+vi.mock('../../admin/src/extensions/Placeholder', () => ({
+  usePlaceholders: () => ({ placeholderMenu: null }),
+}));
 vi.mock('../../admin/src/extensions/HighlightColor', () => ({
   useHighlightColor: (...args: any[]) => mockUseHighlightColor(...args),
 }));

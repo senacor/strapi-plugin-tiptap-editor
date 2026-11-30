@@ -253,4 +253,23 @@ export const TiptapInputStyles = styled.div`
     font-style: italic;
     font-weight: bold;
   }
+
+  /* --- Placeholders --- */
+  .placeholder-chip {
+    display: inline-block;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: ${({ theme }) => theme.colors.primary100};
+    color: ${({ theme }) => theme.colors.primary700};
+    font-size: 0.9em;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .placeholder-chip[data-unknown] {
+    background: ${({ theme }) => theme.colors.danger100};
+    color: ${({ theme }) => theme.colors.danger700};
+  }
+  .placeholder-chip[data-selected] {
+    outline: 2px solid #4945ff;
+  }
 `;

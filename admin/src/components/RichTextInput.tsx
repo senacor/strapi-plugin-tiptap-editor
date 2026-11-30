@@ -7,6 +7,7 @@ import { FeatureGuard } from './FeatureGuard';
 import { TiptapInputProps, useTiptapEditor } from '../utils/tiptapUtils';
 import { Spacer } from './Spacer';
 import { useStarterKit } from '../extensions/StarterKit';
+import { usePlaceholders } from '../extensions/Placeholder';
 import { useLink } from '../extensions/Link';
 import { useHeading } from '../extensions/Heading';
 import { useImage } from '../extensions/Image';
@@ -50,7 +51,7 @@ const InnerEditor = forwardRef<HTMLDivElement, InnerEditorProps>(
     const [cleanedAnchors, setCleanedAnchors] = useState(0);
     // Memoize on presetName string — stable across parent re-renders
     const extensions = useMemo(() => {
-      return buildExtensions(config);
+      return buildExtensions(config, { fieldName: props.name, locale: articleLocale });
     }, [presetName]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const spellcheckAttributes = getSpellcheckAttributes(config.spellcheck, articleLocale);
@@ -73,6 +74,12 @@ const InnerEditor = forwardRef<HTMLDivElement, InnerEditorProps>(
     const textAlign = useTextAlign(editor, { disabled: props.disabled });
     const textColor = useTextColor(editor, { disabled: props.disabled });
     const highlightColor = useHighlightColor(editor, { disabled: props.disabled });
+    const placeholders = usePlaceholders(editor, {
+      config: config.placeholders,
+      fieldName: props.name,
+      locale: articleLocale,
+      disabled: props.disabled,
+    });
 
     if (!editor) return null;
 
@@ -156,6 +163,10 @@ const InnerEditor = forwardRef<HTMLDivElement, InnerEditorProps>(
             {table.addRowButton}
             {table.removeRowButton}
             {table.tableDialog}
+          </FeatureGuard>
+          <FeatureGuard featureValue={config?.placeholders}>
+            <Spacer width={8} />
+            {placeholders.placeholderMenu}
           </FeatureGuard>
         </BaseTiptapInput>
       </EditorErrorBoundary>

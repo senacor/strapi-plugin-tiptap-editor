@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.5.0 - 2026-11-30
 
 * Add placeholders: projects register providers with `registerPlaceholderProvider()` and enable the `placeholders` preset key to get an "Insert placeholder" toolbar menu. Placeholders are stored as `placeholder` nodes with a `key` and serialize to `{key}`. See the README section "Placeholders".
 

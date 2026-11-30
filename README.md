@@ -270,7 +270,7 @@ export default () => ({
 
 ## Placeholders
 
-Placeholders are tokens like `{kennzahl:revenue}` that your frontend replaces with live values at render time. The editor lets authors insert them from a toolbar menu as non-editable chips instead of typing them by hand. The plugin knows nothing about where placeholders come from: your project registers one or more **providers**, and the menu offers whatever they return for the document currently being edited.
+Placeholders are tokens like `{key-figure:revenue}` that your frontend replaces with live values at render time. The editor lets authors insert them from a toolbar menu as non-editable chips instead of typing them by hand. The plugin knows nothing about where placeholders come from: your project registers one or more **providers**, and the menu offers whatever they return for the document currently being edited.
 
 ### Registering a Provider
 
@@ -280,12 +280,12 @@ Register providers in `src/admin/app.tsx`, inside `register(app)`, before any ri
 import { registerPlaceholderProvider } from '@senacor/strapi-plugin-tiptap-editor/strapi-admin';
 
 registerPlaceholderProvider({
-  id: 'kennzahl',
+  id: 'key-figure',
   getItems: ({ values }) =>
-    (values.kennzahlen as Array<{ name: string }> | undefined)?.flatMap(({ name }) => [
-      { key: `kennzahl:${name}`, label: `${name} (Wert)` },
-      { key: `kennzahl-datum:${name}`, label: `${name} (Datum)` },
-    ]) ?? [],
+    (values.keyFigures as Array<{ name: string }> | undefined)?.map(({ name }) => ({
+      key: `key-figure:${name}`,
+      label: name,
+    })) ?? [],
 });
 ```
 
@@ -300,16 +300,16 @@ registerPlaceholderProvider({
 presets: {
   article: {
     bold: true,
-    placeholders: true, // or { providers: ['kennzahl'] } to offer only some providers
+    placeholders: true, // or { providers: ['key-figure'] } to offer only some providers
   },
 },
 ```
 
-The preset only controls the toolbar menu. The `placeholder` node is always part of the editor schema, so content written under another preset keeps its placeholders when saved. A placeholder whose key no provider offers any more (for example a deleted Kennzahl) is shown in red.
+The preset only controls the toolbar menu. The `placeholder` node is always part of the editor schema, so content written under another preset keeps its placeholders when saved. A placeholder whose key no provider offers any more (for example a deleted key figure) is shown in red.
 
 ### Replacing Placeholders on the Frontend
 
-The stored JSON contains `{ "type": "placeholder", "attrs": { "key": "kennzahl:revenue" } }`. Map that node in your renderer, for example with `@tiptap/static-renderer`:
+The stored JSON contains `{ "type": "placeholder", "attrs": { "key": "key-figure:revenue" } }`. Map that node in your renderer, for example with `@tiptap/static-renderer`:
 
 ```ts
 nodeMapping: {

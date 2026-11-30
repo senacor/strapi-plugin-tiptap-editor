@@ -20,11 +20,11 @@ describe('placeholder registry', () => {
     expect(() => registerPlaceholderProvider({ id: '', getItems: () => [] })).toThrow();
   });
 
-  it('passes the form context to the provider and groups by provider label', () => {
-    const getItems = vi.fn(() => [{ key: 'kennzahl:revenue', label: 'Revenue' }]);
-    registerPlaceholderProvider({ id: 'kennzahl', label: 'Kennzahlen', getItems });
+  it('passes the form context to the provider and keeps the item group', () => {
+    const getItems = vi.fn(() => [{ key: 'kennzahl:revenue', label: 'Revenue', group: 'Kennzahlen' }]);
+    registerPlaceholderProvider({ id: 'kennzahl', getItems });
     expect(collectPlaceholderItems(ctx)).toEqual([
-      { key: 'kennzahl:revenue', label: 'Revenue', group: 'Kennzahlen' },
+      { key: 'kennzahl:revenue', label: 'Revenue', group: 'Kennzahlen', provider: 'kennzahl' },
     ]);
     expect(getItems).toHaveBeenCalledWith(ctx);
   });

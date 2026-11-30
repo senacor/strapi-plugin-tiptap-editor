@@ -6,7 +6,7 @@ export interface PlaceholderItem {
   key: string;
   /** Shown in the menu and on the chip; defaults to the key. */
   label?: string;
-  /** Groups items inside the menu; defaults to the provider's label. */
+  /** Groups items inside the menu; ungrouped when omitted. */
   group?: string;
 }
 
@@ -22,13 +22,27 @@ export interface PlaceholderContext {
 export interface PlaceholderProvider {
   /** Unique id; presets can restrict their menu to a list of provider ids. */
   id: string;
-  /** Default menu group of this provider's items. */
-  label?: string;
   /** Called on every form change, so keep it cheap and synchronous. Return `[]` when nothing is available. */
   getItems: (ctx: PlaceholderContext) => PlaceholderItem[];
 }
 
 const registry = new Map<string, PlaceholderProvider>();
+const listeners = new Set<() => void>();
+let version = 0;
+
+const notify = () => {
+  version += 1;
+  listeners.forEach((listener) => listener());
+};
+
+/** For `useSyncExternalStore`: lets editors react to providers registered after they mounted. */
+export const subscribeToPlaceholderProviders = (listener: () => void): (() => void) => {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+};
+export const getPlaceholderProvidersVersion = (): number => version;
 
 /** Registers (or replaces) a provider; call it from `register(app)` in `src/admin/app.tsx`. */
 export function registerPlaceholderProvider(provider: PlaceholderProvider): void {
@@ -39,6 +53,7 @@ export function registerPlaceholderProvider(provider: PlaceholderProvider): void
     console.info(`[TiptapEditor] Replacing placeholder provider "${provider.id}"`);
   }
   registry.set(provider.id, provider);
+  notify();
 }
 
 export function listPlaceholderProviders(): PlaceholderProvider[] {
@@ -48,6 +63,7 @@ export function listPlaceholderProviders(): PlaceholderProvider[] {
 /** Test-only reset. */
 export function clearPlaceholderProviders(): void {
   registry.clear();
+  notify();
 }
 
 /** A key that can be written as `{key}` without ambiguity for the frontend replacer. */
@@ -56,6 +72,8 @@ export const isValidPlaceholderKey = (key: unknown): key is string =>
 
 export const serializePlaceholder = (key: string): string => `{${key}}`;
 
+export type CollectedPlaceholderItem = PlaceholderItem & { provider: string };
+
 /**
  * Items of the given providers (all when `providerIds` is omitted) for one form state. A throwing
  * provider is logged and skipped; invalid and duplicate keys are dropped, the first one wins.
@@ -63,9 +81,9 @@ export const serializePlaceholder = (key: string): string => `{${key}}`;
 export function collectPlaceholderItems(
   ctx: PlaceholderContext,
   providerIds?: string[]
-): Array<PlaceholderItem & { group?: string }> {
+): CollectedPlaceholderItem[] {
   const seen = new Set<string>();
-  const out: Array<PlaceholderItem & { group?: string }> = [];
+  const out: CollectedPlaceholderItem[] = [];
   for (const provider of listPlaceholderProviders()) {
     if (providerIds && !providerIds.includes(provider.id)) continue;
     let items: PlaceholderItem[] = [];
@@ -79,7 +97,8 @@ export function collectPlaceholderItems(
       seen.add(item.key);
       out.push({
         ...item,
-        group: item.group ?? provider.label,
+        group: item.group,
+        provider: provider.id,
       });
     }
   }

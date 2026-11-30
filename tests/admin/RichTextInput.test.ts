@@ -115,7 +115,7 @@ vi.mock('../../admin/src/extensions/TextColor', () => ({
   useTextColor: (...args: any[]) => mockUseTextColor(...args),
 }));
 vi.mock('../../admin/src/extensions/Placeholder', () => ({
-  usePlaceholders: () => ({ placeholderMenu: null }),
+  PlaceholderMenu: 'PlaceholderMenu',
 }));
 vi.mock('../../admin/src/extensions/HighlightColor', () => ({
   useHighlightColor: (...args: any[]) => mockUseHighlightColor(...args),
@@ -134,6 +134,15 @@ vi.mock('../../admin/src/components/BaseTiptapInput', () => ({
 
 vi.mock('../../admin/src/components/EditorErrorBoundary', () => ({
   EditorErrorBoundary: 'EditorErrorBoundary',
+}));
+
+vi.mock('../../admin/src/hooks/usePlaceholderItems', () => ({
+  usePlaceholderProviderVersion: () => 0,
+  usePlaceholderItems: () => [],
+}));
+
+vi.mock('../../admin/src/components/PlaceholderItemsContext', () => ({
+  PlaceholderItemsProvider: ({ children }: any) => children,
 }));
 
 vi.mock('../../admin/src/components/FeatureGuard', () => ({

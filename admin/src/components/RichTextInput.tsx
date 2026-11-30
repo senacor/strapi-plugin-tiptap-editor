@@ -7,7 +7,10 @@ import { FeatureGuard } from './FeatureGuard';
 import { TiptapInputProps, useTiptapEditor } from '../utils/tiptapUtils';
 import { Spacer } from './Spacer';
 import { useStarterKit } from '../extensions/StarterKit';
-import { usePlaceholders } from '../extensions/Placeholder';
+import { PlaceholderMenu } from '../extensions/Placeholder';
+import { usePlaceholderProviderVersion } from '../hooks/usePlaceholderItems';
+import { listPlaceholderProviders } from '../registry/placeholders';
+import { PlaceholderItemsProvider } from './PlaceholderItemsContext';
 import { useLink } from '../extensions/Link';
 import { useHeading } from '../extensions/Heading';
 import { useImage } from '../extensions/Image';
@@ -51,7 +54,7 @@ const InnerEditor = forwardRef<HTMLDivElement, InnerEditorProps>(
     const [cleanedAnchors, setCleanedAnchors] = useState(0);
     // Memoize on presetName string — stable across parent re-renders
     const extensions = useMemo(() => {
-      return buildExtensions(config, { fieldName: props.name, locale: articleLocale });
+      return buildExtensions(config);
     }, [presetName]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const spellcheckAttributes = getSpellcheckAttributes(config.spellcheck, articleLocale);
@@ -74,17 +77,17 @@ const InnerEditor = forwardRef<HTMLDivElement, InnerEditorProps>(
     const textAlign = useTextAlign(editor, { disabled: props.disabled });
     const textColor = useTextColor(editor, { disabled: props.disabled });
     const highlightColor = useHighlightColor(editor, { disabled: props.disabled });
-    const placeholders = usePlaceholders(editor, {
-      config: config.placeholders,
-      fieldName: props.name,
-      locale: articleLocale,
-      disabled: props.disabled,
-    });
+    usePlaceholderProviderVersion(); // re-render when providers get registered later
 
     if (!editor) return null;
 
     return (
       <EditorErrorBoundary>
+        <PlaceholderItemsProvider
+          enabled={listPlaceholderProviders().length > 0}
+          fieldName={props.name}
+          locale={articleLocale}
+        >
         <BaseTiptapInput
           editor={editor}
           field={field}
@@ -166,9 +169,10 @@ const InnerEditor = forwardRef<HTMLDivElement, InnerEditorProps>(
           </FeatureGuard>
           <FeatureGuard featureValue={config?.placeholders}>
             <Spacer width={8} />
-            {placeholders.placeholderMenu}
+            <PlaceholderMenu editor={editor} config={config.placeholders} disabled={props.disabled} />
           </FeatureGuard>
         </BaseTiptapInput>
+        </PlaceholderItemsProvider>
       </EditorErrorBoundary>
     );
   }

@@ -25,15 +25,8 @@ const starterKitFeatureValue = (
   return getFeatureOptions(value, {}) ?? {};
 };
 
-export type BuildExtensionsOptions = {
-  /** Name of the form field the editor edits; placeholder providers receive it as context. */
-  fieldName?: string;
-  locale?: string;
-};
-
 export function buildExtensions(
-  config: TiptapPresetConfig,
-  options: BuildExtensionsOptions = {}
+  config: TiptapPresetConfig
 ): Extensions {
   const starterKitConfig: Record<string, unknown> = {
     heading: false as const, // ALWAYS false — heading handled separately via BaseHeadingWithSEOTag
@@ -123,13 +116,7 @@ export function buildExtensions(
 
   // Always in the schema: the preset only gates the toolbar menu, so content written under another
   // preset keeps its placeholders when saved here.
-  extensions.push(
-    Placeholder.configure({
-      enabled: isFeatureEnabled(config.placeholders),
-      fieldName: options.fieldName ?? '',
-      locale: options.locale,
-    })
-  );
+  extensions.push(Placeholder);
 
   extensions.push(Gapcursor);
 

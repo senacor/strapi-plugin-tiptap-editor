@@ -1,6 +1,6 @@
 import { useIntl } from 'react-intl';
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react';
-import { usePlaceholderItems } from '../hooks/usePlaceholderItems';
+import { useSharedPlaceholderItems } from './PlaceholderItemsContext';
 
 /**
  * Chip for a placeholder node. Known keys show their label; a key no provider offers any more
@@ -8,11 +8,11 @@ import { usePlaceholderItems } from '../hooks/usePlaceholderItems';
  */
 export function PlaceholderNodeView(props: NodeViewProps) {
   const { formatMessage } = useIntl();
-  const { fieldName, locale } = props.extension.options as { fieldName?: string; locale?: string };
   const key = String(props.node.attrs.key ?? '');
-  const items = usePlaceholderItems({ fieldName: fieldName ?? '', locale });
-  const item = items.find((candidate) => candidate.key === key);
-  const unknown = !item;
+  const items = useSharedPlaceholderItems();
+  const item = items?.find((candidate) => candidate.key === key);
+  // Without any item source (no providers / outside the provider) we cannot tell, so don't flag.
+  const unknown = items !== undefined && !item;
 
   return (
     <NodeViewWrapper
@@ -34,7 +34,7 @@ export function PlaceholderNodeView(props: NodeViewProps) {
           : `{${key}}`
       }
     >
-      {unknown ? `{${key}}` : (item.label ?? item.key)}
+      {item ? (item.label ?? item.key) : `{${key}}`}
     </NodeViewWrapper>
   );
 }

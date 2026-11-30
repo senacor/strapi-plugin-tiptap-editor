@@ -281,7 +281,6 @@ import { registerPlaceholderProvider } from '@senacor/strapi-plugin-tiptap-edito
 
 registerPlaceholderProvider({
   id: 'kennzahl',
-  label: 'Kennzahlen', // default menu group
   getItems: ({ values }) =>
     (values.kennzahlen as Array<{ name: string }> | undefined)?.flatMap(({ name }) => [
       { key: `kennzahl:${name}`, label: `${name} (Wert)` },

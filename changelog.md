@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.5.1 - 2026-11-30
+
+* Fix pasting copied paragraphs containing placeholder chips: the plugin bundled two incompatible versions of `prosemirror-model`, so copying worked but pasting into the target editor failed. `prosemirror-model` is now deduplicated to a single version (1.25.12).
+* Update transitive dependencies `brace-expansion` to 1.1.22 and `source-map-js` to 1.3.0.
+
 ## v1.5.0 - 2026-11-30
 
 * Add placeholders: projects register providers with `registerPlaceholderProvider()` and enable the `placeholders` preset key to get an "Insert placeholder" toolbar menu. Placeholders are stored as `placeholder` nodes with a `key` and serialize to `{key}`. See the README section "Placeholders".
